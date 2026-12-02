@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WindowsPerformanceRecorder Version="1.0" Author="win-stutter-catcher" Copyright="MIT" Company="OpenSource">
+  <Profiles>
+    <!--
+      288 MB RAM-only circular ring buffer (256 MB SystemCollector + 32 MB EventCollector).
+      - Zero continuous SSD wear (writes to disk only when a capture is triggered).
+      - Intentionally omits CSwitch / ReadyThread / FileIOInit and heavy callstacks so the ring
+        holds 10-22 minutes of active Windows usage with 0 dropped events.
+      - Captures SampledProfile, DPC/ISR, Process/Thread/ImageLoad, DiskIO, Audio, Power, and DxgKrnl.
+    -->
+    <SystemCollector Id="SystemCollector_StutterRing" Name="NT Kernel Logger">
+      <BufferSize Value="1024" />
+      <Buffers Value="256" />
+    </SystemCollector>
+
+    <EventCollector Id="EventCollector_StutterRing" Name="StutterRing_UserEvents">
+      <BufferSize Value="1024" />
+      <Buffers Value="32" />
+    </EventCollector>
+
+    <SystemProvider Id="SystemProvider_StutterRing">
+      <Keywords>
+        <Keyword Value="ProcessThread" />
+        <Keyword Value="Loader" />
+        <Keyword Value="DPC" />
+        <Keyword Value="Interrupt" />
+        <Keyword Value="SampledProfile" />
+        <Keyword Value="DiskIO" />
+        <Keyword Value="HardFaults" />
+      </Keywords>
+      <Stacks>
+        <Stack Value="DpcExecute" />
+      </Stacks>
+    </SystemProvider>
+
+    <EventProvider Id="EventProvider_Audio" Name="Microsoft-Windows-Audio" Level="4" NonPagedMemory="true" />
+    <EventProvider Id="EventProvider_KernelPower" Name="Microsoft-Windows-Kernel-Power" Level="4" NonPagedMemory="true" />
+    <EventProvider Id="EventProvider_DxgKrnl" Name="Microsoft-Windows-DxgKrnl" Level="4" NonPagedMemory="true">
+      <Keywords>
+        <Keyword Value="0x0000000000000025" />
+      </Keywords>
+    </EventProvider>
+    <EventProvider Id="EventProvider_TPM" Name="Microsoft-Windows-TPM-WMI" Level="5" NonPagedMemory="true" />
+
+    <Profile Id="StutterRing.Verbose.Memory" Name="StutterRing" Description="Lightweight 288 MB RAM-only circular stutter forensics profile (10-22 min retention)" LoggingMode="Memory" DetailLevel="Verbose">
+      <Collectors>
+        <SystemCollectorId Value="SystemCollector_StutterRing">
+          <SystemProviderId Value="SystemProvider_StutterRing" />
+        </SystemCollectorId>
+        <EventCollectorId Value="EventCollector_StutterRing">
+          <EventProviderId Value="EventProvider_Audio" />
+          <EventProviderId Value="EventProvider_KernelPower" />
+          <EventProviderId Value="EventProvider_DxgKrnl" />
+          <EventProviderId Value="EventProvider_TPM" />
+        </EventCollectorId>
+      </Collectors>
+    </Profile>
+  </Profiles>
+</WindowsPerformanceRecorder>

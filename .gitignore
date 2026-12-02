@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.etl
+*.etl.ngenpdb/
+*.log
+*.json
+*.txt
+!LICENSE
+outputs/
+.DS_Store
+Thumbs.db
