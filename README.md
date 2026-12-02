@@ -31,7 +31,17 @@ English | [简体中文](./README.zh-CN.md)
 
 ## Quick Start
 
-### 1. Start the Blackbox Ring Buffer (Administrator PowerShell)
+### Option A: Out-of-the-Box Download (Recommended — No Git Needed)
+
+1. Download **`win-flight-recorder-v1.0.0.zip`** from [**Releases**](https://github.com/ATP-01/win-flight-recorder/releases/latest) and unzip it anywhere.
+2. Double-click **`1-Install-And-Start.cmd`** (accept UAC prompt) to start the 288 MB RAM-only blackbox ring buffer.
+3. The instant you feel *any* glitch (audio crackle, brief freeze, mystery flash window, SSD lag), double-click **`2-Trigger-Capture-Now.cmd`** — it freezes the last **10–22 minutes** of kernel history into `outputs\`.
+4. Double-click **`3-Analyze-ETL-Drop-Here.cmd`** (or drag-and-drop any `.etl` file onto it) to get an instant forensic report without installing Windows ADK.
+5. Need to pause while gaming? Double-click **`4-Pause-1-Hour.cmd`**. All done? Double-click **`5-Uninstall-Self-Destruct.cmd`** to remove everything cleanly while keeping `outputs\`.
+
+### Option B: PowerShell / CLI Usage
+
+#### 1. Start the Blackbox Ring Buffer (Administrator PowerShell)
 
 ```powershell
 # Starts a 288 MB RAM-only WPR ring buffer + lightweight watchdog (auto-triggers on >= 350 ms stalls)
