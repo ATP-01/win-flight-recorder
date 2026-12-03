@@ -33,7 +33,7 @@ English | [简体中文](./README.zh-CN.md)
 
 ### Option A: Out-of-the-Box Download (Recommended — Just Double-Click)
 
-1. Download the latest release zip (**`win-flight-recorder-v1.0.1.zip`**) from [**Releases**](https://github.com/ATP-01/win-flight-recorder/releases/latest) and unzip it anywhere.
+1. Download the latest release zip (**`win-flight-recorder-v1.0.2.zip`**) from [**Releases**](https://github.com/ATP-01/win-flight-recorder/releases/latest) and unzip it anywhere.
 2. Double-click **`1-Install-And-Start.cmd`** (accept UAC prompt) to start the 288 MB RAM-only blackbox ring buffer (**automatically stops & cleans up its scheduled task after 7 days**, so you never have to worry about forgetting it!).
 3. The instant you feel *any* glitch (audio crackle, brief freeze, mystery flash window, SSD lag), double-click **`2-Trigger-Capture-Now.cmd`** (no admin needed!) — it freezes the last **10–22 minutes** of kernel history into `outputs\`.
 4. Double-click **`3-Analyze-ETL-Drop-Here.cmd`** (or drag-and-drop any `.etl` file onto it) to get an instant forensic report without installing Windows ADK.

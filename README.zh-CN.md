@@ -33,7 +33,7 @@
 
 ### 方式一：直接下载开箱即用（推荐，双击即可）
 
-1. 前往 [**Releases 页面**](https://github.com/ATP-01/win-flight-recorder/releases/latest) 下载最新版 **`win-flight-recorder-v1.0.1.zip`** 并解压到任意目录。
+1. 前往 [**Releases 页面**](https://github.com/ATP-01/win-flight-recorder/releases/latest) 下载最新版 **`win-flight-recorder-v1.0.2.zip`** 并解压到任意目录。
 2. 双击 **`1-Install-And-Start.cmd`**（点“是”授予管理员权限），启动 288 MB 纯内存环形黑匣子（平时 0 硬盘写入，且**默认 7 天后自动停止并清理计划任务**，忘了关也完全放心）。
 3. 以后无论遇到什么瞬时怪现象（卡顿、爆音、闪黑框、掉帧），**双击 `2-Trigger-Capture-Now.cmd`**（无需管理员权限！），立刻定格过去 **10~22 分钟** 的内核现场到 `outputs\` 目录。
 4. 双击 **`3-Analyze-ETL-Drop-Here.cmd`**（或把任意 `.etl` 文件直接拖到它上面），免装 ADK 自动输出并保存根因分析报告。
