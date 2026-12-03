@@ -201,6 +201,12 @@ def main() -> int:
         default=5,
         help="Stop auto-triggering after N captures to save disk space (default: 5)",
     )
+    parser.add_argument(
+        "--expire-days",
+        type=float,
+        default=7.0,
+        help="Auto-stop WPR and remove scheduled task after N days; 0 disables (default: 7)",
+    )
     args = parser.parse_args()
 
     wprp_path = pathlib.Path(args.wprp).resolve()
@@ -212,7 +218,21 @@ def main() -> int:
     trigger_file = state_dir / "trigger.now"
     pause_file = state_dir / "pause_until.txt"
     stop_file = state_dir / "stop.now"
+    expire_file = state_dir / "expire_at.txt"
     log_file = out_dir / "monitor.log"
+
+    expire_at: datetime.datetime | None = None
+    if args.expire_days > 0:
+        if expire_file.exists():
+            try:
+                expire_at = datetime.datetime.fromisoformat(
+                    expire_file.read_text(encoding="utf-8").strip()
+                )
+            except Exception:
+                expire_at = None
+        if expire_at is None:
+            expire_at = datetime.datetime.now() + datetime.timedelta(days=args.expire_days)
+            expire_file.write_text(expire_at.isoformat(timespec="seconds"), encoding="utf-8")
 
     def log(msg: str) -> None:
         ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
@@ -220,7 +240,9 @@ def main() -> int:
         with log_file.open("a", encoding="utf-8") as f:
             f.write(line + "\n")
 
-    log(f"Monitor starting (stall_ms={args.stall_ms}, wprp={wprp_path})")
+    log(
+        f"Monitor starting (stall_ms={args.stall_ms}, expire_at={expire_at.isoformat(timespec='seconds') if expire_at else 'none'}, wprp={wprp_path})"
+    )
     rc, out = start_wpr_ring(wprp_path)
     log(f"Initial WPR start rc={rc} {out}")
 
@@ -235,6 +257,23 @@ def main() -> int:
     last_snap = 0.0
 
     while True:
+        if expire_at is not None and datetime.datetime.now() >= expire_at:
+            run_wpr(["-cancel"], timeout=30)
+            try:
+                subprocess.run(
+                    ["schtasks.exe", "/Delete", "/TN", "WinStutterCatcher", "/F"],
+                    capture_output=True,
+                    timeout=15,
+                    creationflags=CREATE_NO_WINDOW,
+                )
+            except Exception:
+                pass
+            expire_file.unlink(missing_ok=True)
+            log(
+                f"Auto-expiry reached ({expire_at.isoformat(timespec='seconds')}). WPR stopped and scheduled task removed."
+            )
+            return 0
+
         if stop_file.exists():
             stop_file.unlink(missing_ok=True)
             run_wpr(["-cancel"], timeout=30)
