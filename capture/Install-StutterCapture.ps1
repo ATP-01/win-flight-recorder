@@ -8,7 +8,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$OutputDir = (Join-Path (Split-Path $PSScriptRoot -Parent) 'outputs'),
+    [string]$OutputDir = '',
     [int]$StallThresholdMs = 350,
     [int]$MaxAutoCaptures = 5,
     [int]$ExpireDays = 7
@@ -23,9 +23,11 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     exit 1
 }
 
-$repoRoot = Split-Path $PSScriptRoot -Parent
+$scriptDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
+$repoRoot = Split-Path $scriptDir -Parent
+if (-not $OutputDir) { $OutputDir = Join-Path $repoRoot 'outputs' }
 $wprpPath = Join-Path $repoRoot 'profiles\stutter_ring.wprp'
-$monitorPy = Join-Path $PSScriptRoot 'stutter_monitor.py'
+$monitorPy = Join-Path $scriptDir 'stutter_monitor.py'
 $stateDir = Join-Path $repoRoot 'state'
 
 if (-not (Test-Path $wprpPath)) { throw "Missing WPR profile: $wprpPath" }
