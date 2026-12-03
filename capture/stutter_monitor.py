@@ -152,7 +152,7 @@ def run_wpr(args: list[str], timeout: int = 90) -> tuple[int, str]:
 def start_wpr_ring(wprp_path: pathlib.Path) -> tuple[int, str]:
     # Cancel any stale session quietly first
     run_wpr(["-cancel"], timeout=30)
-    return run_wpr(["-start", f"{wprp_path}!StutterRing.Verbose.Memory"], timeout=60)
+    return run_wpr(["-start", f"{wprp_path}!StutterRing"], timeout=60)
 
 
 def check_pause_until(pause_file: pathlib.Path) -> datetime.datetime | None:
@@ -219,7 +219,10 @@ def main() -> int:
     pause_file = state_dir / "pause_until.txt"
     stop_file = state_dir / "stop.now"
     expire_file = state_dir / "expire_at.txt"
+    pid_file = state_dir / "monitor.pid"
     log_file = out_dir / "monitor.log"
+
+    pid_file.write_text(str(os.getpid()), encoding="utf-8")
 
     expire_at: datetime.datetime | None = None
     if args.expire_days > 0:
@@ -269,6 +272,7 @@ def main() -> int:
             except Exception:
                 pass
             expire_file.unlink(missing_ok=True)
+            pid_file.unlink(missing_ok=True)
             log(
                 f"Auto-expiry reached ({expire_at.isoformat(timespec='seconds')}). WPR stopped and scheduled task removed."
             )
@@ -276,6 +280,7 @@ def main() -> int:
 
         if stop_file.exists():
             stop_file.unlink(missing_ok=True)
+            pid_file.unlink(missing_ok=True)
             run_wpr(["-cancel"], timeout=30)
             log("Stop flag received. Exiting cleanly.")
             return 0

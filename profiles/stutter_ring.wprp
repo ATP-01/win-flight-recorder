@@ -48,10 +48,12 @@
           <SystemProviderId Value="SystemProvider_StutterRing" />
         </SystemCollectorId>
         <EventCollectorId Value="EventCollector_StutterRing">
-          <EventProviderId Value="EventProvider_Audio" />
-          <EventProviderId Value="EventProvider_KernelPower" />
-          <EventProviderId Value="EventProvider_DxgKrnl" />
-          <EventProviderId Value="EventProvider_TPM" />
+          <EventProviders>
+            <EventProviderId Value="EventProvider_Audio" />
+            <EventProviderId Value="EventProvider_KernelPower" />
+            <EventProviderId Value="EventProvider_DxgKrnl" />
+            <EventProviderId Value="EventProvider_TPM" />
+          </EventProviders>
         </EventCollectorId>
       </Collectors>
     </Profile>
